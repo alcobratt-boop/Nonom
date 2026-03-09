@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حاسبة فاتورة الماء - سلطنة عُمان</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+
+    body {
+      margin: 0;
+      background: #f3f5f8;
+      color: #1f2937;
+    }
+
+    .wrap {
+      max-width: 760px;
+      margin: 20px auto;
+      padding: 16px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+      overflow: hidden;
+      border: 1px solid #e5e7eb;
+    }
+
+    .head {
+      background: linear-gradient(135deg, #0f4c81, #1f6fb2);
+      color: #fff;
+      padding: 22px 18px;
+      text-align: center;
+    }
+
+    .head h1 {
+      margin: 0;
+      font-size: 24px;
+    }
+
+    .head p {
+      margin: 8px 0 0;
+      font-size: 14px;
+      opacity: 0.95;
+    }
+
+    .content {
+      padding: 18px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .field { margin-bottom: 14px; }
+    .full { grid-column: 1 / -1; }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+      font-size: 15px;
+      color: #374151;
+    }
+
+    input, select {
+      width: 100%;
+      height: 50px;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 16px;
+      background: #fff;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: #1f6fb2;
+      box-shadow: 0 0 0 3px rgba(31,111,178,0.12);
+    }
+
+    .readonly {
+      background: #f3f4f6;
+      font-weight: bold;
+      color: #374151;
+    }
+
+    .hidden { display: none !important; }
+
+    .msg {
+      margin-top: 10px;
+      padding: 14px;
+      border-radius: 14px;
+      line-height: 1.8;
+      font-size: 14px;
+    }
+
+    .hint {
+      background: #fff8e8;
+      border: 1px solid #f0d99e;
+      color: #8a6200;
+    }
+
+    .error {
+      background: #ffeaea;
+      border: 1px solid #efb0b0;
+      color: #a61b1b;
+    }
+
+    .result {
+      margin-top: 18px;
+      background: #f8fbff;
+      border: 1px solid #dbeafe;
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .result h2 {
+      margin: 0 0 14px;
+      color: #0f4c81;
+      font-size: 20px;
+    }
+
+    .line {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px dashed #d1d5db;
+      font-size: 15px;
+    }
+
+    .line:last-child { border-bottom: none; }
+
+    .line span:first-child {
+      font-weight: 700;
+      color: #374151;
+    }
+
+    .line span:last-child {
+      color: #111827;
+      font-weight: 500;
+    }
+
+    .total {
+      margin-top: 14px;
+      background: #eaf4ff;
+      border: 1px solid #bfdcff;
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .total .label {
+      color: #0f4c81;
+      font-weight: bold;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    .total .amount {
+      color: #0b3d91;
+      font-size: 28px;
+      font-weight: bold;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    button {
+      flex: 1;
+      min-width: 150px;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 18px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .btn-print {
+      background: #0f4c81;
+      color: #fff;
+    }
+
+    .btn-reset {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .note {
+      margin-top: 16px;
+      font-size: 13px;
+      line-height: 1.8;
+      color: #6b7280;
+    }
+
+    @media (max-width: 640px) {
+      .grid { grid-template-columns: 1fr; }
+      .head h1 { font-size: 21px; }
+      .total .amount { font-size: 24px; }
+    }
+
+    @media print {
+      body { background: #fff; }
+      .no-print { display: none !important; }
+      .wrap { margin: 0; padding: 0; max-width: 100%; }
+      .card { box-shadow: none; border: none; border-radius: 0; }
+      .result {
+        border: none;
+        background: #fff;
+        border-radius: 0;
+        margin-top: 0;
+        padding: 0;
+      }
+      .head {
+        background: #fff !important;
+        color: #000 !important;
+        text-align: right;
+        padding: 0 0 10px 0;
+        border-bottom: 2px solid #000;
+      }
+      .head p { color: #000 !important; }
+      .content { padding: 0; }
+      .total {
+        background: #fff;
+        border: 2px solid #000;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="head">
+        <h1>حاسبة فاتورة الماء</h1>
+        <p>التعرفة الرسمية الحالية - سلطنة عُمان</p>
+      </div>
+
+      <div class="content">
+        <div class="grid no-print">
+          <div class="field full">
+            <label for="customerName">اسم المشترك</label>
+            <input type="text" id="customerName" placeholder="مثال: Rashid">
+          </div>
+
+          <div class="field">
+            <label for="category">نوع التعرفة</label>
+            <select id="category">
+              <option value="">-- اختاري نوع التعرفة --</option>
+              <option value="res_primary">سكني مواطن (حسابين أو أقل)</option>
+              <option value="res_additional">سكني / أكثر من حسابين</option>
+              <option value="commercial">تجاري</option>
+              <option value="government">حكومي</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="sewage">هل يوجد صرف صحي؟</label>
+            <select id="sewage">
+              <option value="">-- اختاري --</option>
+              <option value="no">لا</option>
+              <option value="yes">نعم</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="previousReading">القراءة السابقة</label>
+            <input type="number" id="previousReading" min="0" step="0.01" placeholder="مثال: 693689">
+          </div>
+
+          <div class="field">
+            <label for="currentReading">القراءة الحالية</label>
+            <input type="number" id="currentReading" min="0" step="0.01" placeholder="مثال: 693789">
+          </div>
+
+          <div class="field">
+            <label for="consumption">الاستهلاك (م³)</label>
+            <input type="text" id="consumption" class="readonly" readonly placeholder="يحسب تلقائيًا">
+          </div>
+
+          <div class="field hidden" id="monthsField">
+            <label for="months">عدد الأشهر للصرف الصحي</label>
+            <input type="number" id="months" min="1" step="1" value="1">
+          </div>
+        </div>
+
+        <div id="hintBox" class="msg hint no-print">
+          اختاري نوع التعرفة، وحددي إذا فيه صرف صحي، ثم أدخلي القراءة السابقة والحالية.
+        </div>
+
+        <div id="errorBox" class="msg error hidden no-print"></div>
+
+        <div id="resultBox" class="result hidden">
+          <h2>تفاصيل الفاتورة</h2>
+
+          <div class="line">
+            <span>اسم المشترك</span>
+            <span id="rName">غير مضاف</span>
+          </div>
+
+          <div class="line">
+            <span>نوع التعرفة</span>
+            <span id="rCategory">-</span>
+          </div>
+
+          <div class="line">
+            <span>القراءة السابقة</span>
+            <span id="rPrev">-</span>
+          </div>
+
+          <div class="line">
+            <span>القراءة الحالية</span>
+            <span id="rCurr">-</span>
+          </div>
+
+          <div class="line">
+            <span>الاستهلاك</span>
+            <span id="rConsumption">-</span>
+          </div>
+
+          <div class="line">
+            <span>تعرفة الماء لكل م³</span>
+            <span id="rWaterRate">-</span>
+          </div>
+
+          <div class="line">
+            <span>تكلفة الماء</span>
+            <span id="rWaterCost">-</span>
+          </div>
+
+          <div id="sewageDetails" class="hidden">
+            <div class="line">
+              <span>تعرفة الصرف الصحي لكل م³</span>
+              <span id="rSewageRate">-</span>
+            </div>
+
+            <div class="line">
+              <span>تكلفة الصرف الصحي المتغيرة</span>
+              <span id="rSewageCost">-</span>
+            </div>
+
+            <div class="line">
+              <span>الرسوم الشهرية للصرف الصحي</span>
+              <span id="rSewageFixed">-</span>
+            </div>
+          </div>
+
+          <div class="total">
+            <div class="label">الإجمالي النهائي</div>
+            <div class="amount" id="rTotal">0.000 ر.ع</div>
+          </div>
+        </div>
+
+        <div class="actions no-print">
+          <button class="btn-print" onclick="printInvoice()">طباعة</button>
+          <button class="btn-reset" onclick="resetForm()">إعادة تعيين</button>
+        </div>
+
+        <div class="note no-print">
+          الحسبة هنا حسب التعرفة الرسمية الحالية بالمتر المكعب. إذا عندك رسوم إضافية خاصة بالحساب من الجهة المزودة، قد يختلف الإجمالي النهائي.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tariffs = {
+      res_primary: {
+        name: "سكني مواطن (حسابين أو أقل)",
+        waterRate: 0.660,
+        sewageRate: 0.154,
+        sewageFixed: 2.100
+      },
+      res_additional: {
+        name: "سكني / أكثر من حسابين",
+        waterRate: 0.770,
+        sewageRate: 0.154,
+        sewageFixed: 2.100
+      },
+      commercial: {
+        name: "تجاري",
+        waterRate: 1.320,
+        sewageRate: 0.231,
+        sewageFixed: 5.250
+      },
+      government: {
+        name: "حكومي",
+        waterRate: 1.320,
+        sewageRate: 0.193,
+        sewageFixed: 5.250
+      }
+    };
+
+    const customerName = document.getElementById("customerName");
+    const category = document.getElementById("category");
+    const sewage = document.getElementById("sewage");
+    const previousReading = document.getElementById("previousReading");
+    const currentReading = document.getElementById("currentReading");
+    const consumption = document.getElementById("consumption");
+    const months = document.getElementById("months");
+    const monthsField = document.getElementById("monthsField");
+
+    const hintBox = document.getElementById("hintBox");
+    const errorBox = document.getElementById("errorBox");
+    const resultBox = document.getElementById("resultBox");
+    const sewageDetails = document.getElementById("sewageDetails");
+
+    function omr(val) {
+      return Number(val).toFixed(3) + " ر.ع";
+    }
+
+    function showHint() {
+      hintBox.classList.remove("hidden");
+    }
+
+    function hideHint() {
+      hintBox.classList.add("hidden");
+    }
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.classList.remove("hidden");
+    }
+
+    function hideError() {
+      errorBox.textContent = "";
+      errorBox.classList.add("hidden");
+    }
+
+    function hideResult() {
+      resultBox.classList.add("hidden");
+    }
+
+    function showResult() {
+      resultBox.classList.remove("hidden");
+    }
+
+    function updateCalculation() {
+      const selectedCategory = category.value;
+      const sewageChoice = sewage.value;
+      const prev = parseFloat(previousReading.value);
+      const curr = parseFloat(currentReading.value);
+      const name = customerName.value.trim() || "غير مضاف";
+
+      if (sewageChoice === "yes") {
+        monthsField.classList.remove("hidden");
+      } else {
+        monthsField.classList.add("hidden");
+      }
+
+      if (!isNaN(prev) && !isNaN(curr)) {
+        const diff = curr - prev;
+        consumption.value = diff >= 0 ? diff.toFixed(2) : "";
+      } else {
+        consumption.value = "";
+      }
+
+      hideError();
+
+      if (!selectedCategory || !sewageChoice || isNaN(prev) || isNaN(curr)) {
+        hideResult();
+        showHint();
+        return;
+      }
+
+      if (curr < prev) {
+        hideResult();
+        hideHint();
+        showError("القراءة الحالية لازم تكون أكبر من أو تساوي القراءة السابقة.");
+        return;
+      }
+
+      const used = curr - prev;
+      const tariff = tariffs[selectedCategory];
+
+      let waterCost = used * tariff.waterRate;
+      let sewageVariableCost = 0;
+      let sewageFixedCost = 0;
+      let total = waterCost;
+
+      if (sewageChoice === "yes") {
+        const monthCount = parseInt(months.value, 10);
+
+        if (isNaN(monthCount) || monthCount < 1) {
+          hideResult();
+          hideHint();
+          showError("أدخلي عدد أشهر صحيح للصرف الصحي.");
+          return;
+        }
+
+        sewageVariableCost = used * tariff.sewageRate;
+        sewageFixedCost = monthCount * tariff.sewageFixed;
+        total += sewageVariableCost + sewageFixedCost;
+        sewageDetails.classList.remove("hidden");
+      } else {
+        sewageDetails.classList.add("hidden");
+      }
+
+      document.getElementById("rName").textContent = name;
+      document.getElementById("rCategory").textContent = tariff.name;
+      document.getElementById("rPrev").textContent = prev.toFixed(2);
+      document.getElementById("rCurr").textContent = curr.toFixed(2);
+      document.getElementById("rConsumption").textContent = used.toFixed(2) + " م³";
+      document.getElementById("rWaterRate").textContent = omr(tariff.waterRate);
+      document.getElementById("rWaterCost").textContent = omr(waterCost);
+      document.getElementById("rSewageRate").textContent = omr(tariff.sewageRate);
+      document.getElementById("rSewageCost").textContent = omr(sewageVariableCost);
+      document.getElementById("rSewageFixed").textContent = omr(sewageFixedCost);
+      document.getElementById("rTotal").textContent = omr(total);
+
+      hideHint();
+      hideError();
+      showResult();
+    }
+
+    function resetForm() {
+      customerName.value = "";
+      category.value = "";
+      sewage.value = "";
+      previousReading.value = "";
+      currentReading.value = "";
+      consumption.value = "";
+      months.value = "1";
+      monthsField.classList.add("hidden");
+      sewageDetails.classList.add("hidden");
+      hideError();
+      hideResult();
+      showHint();
+    }
+
+    function printInvoice() {
+      if (resultBox.classList.contains("hidden")) {
+        alert("كملي البيانات الصحيحة أول.");
+        return;
+      }
+      window.print();
+    }
+
+    customerName.addEventListener("input", updateCalculation);
+    category.addEventListener("change", updateCalculation);
+    sewage.addEventListener("change", updateCalculation);
+    previousReading.addEventListener("input", updateCalculation);
+    currentReading.addEventListener("input", updateCalculation);
+    months.addEventListener("input", updateCalculation);
+
+    document.addEventListener("DOMContentLoaded", updateCalculation);
+  </script>
+</body>
+</html>
